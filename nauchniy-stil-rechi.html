@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НСР · Тренажёр</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-soft:#33456b;
+    --parchment:#F7F3EA;
+    --parchment-deep:#EFE8D8;
+    --paper:#FFFDF8;
+    --sienna:#C1623D;
+    --sienna-deep:#A14E2E;
+    --sage:#5C7A5E;
+    --line:#DDD3BC;
+    --ok:#4F7A52;
+    --bad:#B0432F;
+    --shadow: 0 1px 2px rgba(27,42,74,0.06), 0 6px 18px rgba(27,42,74,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--parchment);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";
+    position:fixed; inset:0;
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(27,42,74,0.05) 1px, transparent 0);
+    background-size: 22px 22px;
+    pointer-events:none;
+    opacity:0.5;
+  }
+  .app{ display:flex; min-height:100vh; position:relative; }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    width:272px; flex-shrink:0;
+    background:var(--ink);
+    color:var(--parchment);
+    padding:28px 18px 24px;
+    display:flex; flex-direction:column;
+    position:sticky; top:0; height:100vh; overflow-y:auto;
+  }
+  .brand{ padding:0 10px 22px; border-bottom:1px solid rgba(247,243,234,0.14); margin-bottom:18px;}
+  .brand-eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.12em;
+    text-transform:uppercase; color:var(--sienna); font-weight:600;
+  }
+  .brand h1{
+    font-family:'Lora',serif; font-size:26px; margin:6px 0 4px; font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .brand p{ margin:0; font-size:12.5px; color:rgba(247,243,234,0.62); line-height:1.5;}
+
+  .navlabel{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.1em;
+    text-transform:uppercase; color:rgba(247,243,234,0.4); margin:18px 10px 8px;
+  }
+  .nav-item{
+    display:flex; align-items:center; gap:10px;
+    padding:10px 10px; border-radius:9px; cursor:pointer;
+    font-size:13.5px; font-weight:500; color:rgba(247,243,234,0.82);
+    transition: background 0.15s, color 0.15s;
+    margin-bottom:2px;
+  }
+  .nav-item:hover{ background:rgba(247,243,234,0.07); }
+  .nav-item.active{ background:var(--sienna); color:#fff; font-weight:600; }
+  .nav-num{
+    font-family:'JetBrains Mono',monospace; font-size:11px; width:20px; flex-shrink:0;
+    opacity:0.7;
+  }
+  .nav-item.active .nav-num{ opacity:1; }
+  .nav-title{ flex:1; line-height:1.3; }
+  .nav-progress{
+    font-family:'JetBrains Mono',monospace; font-size:10px; flex-shrink:0; opacity:0.7;
+  }
+
+  .sidebar-foot{ margin-top:auto; padding:14px 10px 0; }
+  .case-key{
+    border-top:1px solid rgba(247,243,234,0.14); padding-top:14px; margin-top:8px;
+  }
+  .case-key-title{
+    font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.08em;
+    text-transform:uppercase; color:rgba(247,243,234,0.4); margin-bottom:8px;
+  }
+  .case-chip-row{ display:flex; flex-wrap:wrap; gap:5px; }
+  .case-chip{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; font-weight:600;
+    padding:3px 7px; border-radius:5px; color:#fff;
+  }
+
+  /* ===== Main ===== */
+  .main{ flex:1; min-width:0; padding:40px 48px 80px; max-width:920px; }
+  .section{ display:none; }
+  .section.active{ display:block; animation: fadein 0.35s ease; }
+  @keyframes fadein{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:none;} }
+
+  .section-head{ margin-bottom:28px; }
+  .section-eyebrow{
+    font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em;
+    text-transform:uppercase; color:var(--sienna-deep); font-weight:700; margin-bottom:8px;
+  }
+  .section-head h2{
+    font-family:'Lora',serif; font-size:32px; margin:0 0 10px; font-weight:700;
+    color:var(--ink); letter-spacing:-0.01em;
+  }
+  .section-head p{ margin:0; font-size:14.5px; line-height:1.65; color:var(--ink-soft); max-width:680px; }
+  .rule-box{
+    background:var(--paper); border:1px solid var(--line); border-radius:12px;
+    padding:16px 20px; margin-top:16px; font-size:13.5px; line-height:1.7; color:var(--ink-soft);
+    box-shadow:var(--shadow);
+  }
+  .rule-box b{ color:var(--ink); }
+  .rule-box .ru{ font-family:'Lora',serif; font-style:italic; color:var(--ink); }
+
+  /* Question cards */
+  .qcard{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:20px 22px; margin-bottom:14px; box-shadow:var(--shadow);
+    position:relative;
+  }
+  .qcard-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:14px; margin-bottom:10px;}
+  .qnum{
+    font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-soft);
+    background:var(--parchment-deep); padding:2px 8px; border-radius:6px; font-weight:600;
+    flex-shrink:0;
+  }
+  .case-tag{
+    font-family:'JetBrains Mono',monospace; font-size:11px; font-weight:700;
+    padding:3px 9px; border-radius:6px; color:#fff; letter-spacing:0.02em; flex-shrink:0;
+  }
+  .qtext{ font-family:'Lora',serif; font-size:17.5px; line-height:1.65; color:var(--ink); }
+  .qtext .blank-word{ color:var(--sienna-deep); font-weight:600; font-style:italic; }
+  .qprompt-en{ font-size:12.5px; color:var(--ink-soft); margin-top:6px; line-height:1.5; }
+
+  .answer-row{ display:flex; gap:10px; margin-top:12px; align-items:center; }
+  .answer-input{
+    flex:1; font-family:'Lora',serif; font-size:15.5px; padding:9px 13px;
+    border:1.5px solid var(--line); border-radius:8px; background:var(--parchment);
+    color:var(--ink); transition: border-color 0.15s, background 0.15s;
+  }
+  .answer-input:focus{ outline:none; border-color:var(--sienna); background:#fff; }
+  .answer-input.correct{ border-color:var(--ok); background:#eef5ee; }
+  .answer-input.incorrect{ border-color:var(--bad); background:#fbecea; }
+  .check-btn{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px; padding:9px 16px;
+    background:var(--ink); color:var(--parchment); border:none; border-radius:8px;
+    cursor:pointer; transition: background 0.15s; flex-shrink:0;
+  }
+  .check-btn:hover{ background:var(--ink-soft); }
+
+  .feedback{
+    margin-top:10px; font-size:13.5px; line-height:1.6; padding:10px 14px;
+    border-radius:8px; display:none;
+  }
+  .feedback.show{ display:block; animation: fadein 0.25s ease; }
+  .feedback.ok{ background:#eef5ee; color:var(--ok); border:1px solid #cfe3cf; }
+  .feedback.bad{ background:#fbecea; color:var(--bad); border:1px solid #efcdc6; }
+  .feedback .explain{ color:var(--ink-soft); display:block; margin-top:4px; }
+  .feedback b{ font-family:'JetBrains Mono',monospace; font-size:12.5px; }
+
+  /* Section controls */
+  .section-controls{
+    display:flex; gap:10px; margin-top:24px; padding-top:20px; border-top:1px solid var(--line);
+    flex-wrap:wrap;
+  }
+  .btn-secondary{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px; padding:10px 18px;
+    background:var(--paper); color:var(--ink); border:1.5px solid var(--line); border-radius:9px;
+    cursor:pointer; transition: border-color 0.15s;
+  }
+  .btn-secondary:hover{ border-color:var(--sienna); }
+  .btn-primary{
+    font-family:'Inter',sans-serif; font-weight:600; font-size:13px; padding:10px 18px;
+    background:var(--sienna); color:#fff; border:none; border-radius:9px;
+    cursor:pointer; transition: background 0.15s;
+  }
+  .btn-primary:hover{ background:var(--sienna-deep); }
+  .score-pill{
+    font-family:'JetBrains Mono',monospace; font-size:12.5px; font-weight:600;
+    padding:9px 14px; border-radius:9px; background:var(--parchment-deep); color:var(--ink-soft);
+    margin-left:auto;
+  }
+
+  /* Exam mode */
+  .exam-banner{
+    background:linear-gradient(135deg, var(--ink) 0%, var(--ink-soft) 100%);
+    color:var(--parchment); border-radius:14px; padding:22px 26px; margin-bottom:22px;
+    box-shadow:var(--shadow);
+  }
+  .exam-banner h3{ font-family:'Lora',serif; font-size:20px; margin:0 0 8px; }
+  .exam-banner p{ margin:0; font-size:13.5px; line-height:1.6; color:rgba(247,243,234,0.78); }
+  .exam-stages{ display:flex; gap:8px; margin-top:14px; flex-wrap:wrap; }
+  .exam-stage-chip{
+    font-family:'JetBrains Mono',monospace; font-size:10.5px; padding:4px 9px; border-radius:6px;
+    background:rgba(247,243,234,0.12); color:rgba(247,243,234,0.85);
+  }
+
+  .results-box{
+    background:var(--paper); border:1px solid var(--line); border-radius:14px;
+    padding:26px; text-align:center; box-shadow:var(--shadow);
+  }
+  .results-score{ font-family:'Lora',serif; font-size:48px; font-weight:700; color:var(--sienna-deep); }
+  .results-score span{ font-size:24px; color:var(--ink-soft); }
+  .results-label{ font-size:13.5px; color:var(--ink-soft); margin-top:4px; }
+
+  /* word-formation grid */
+  .wf-grid{ display:grid; grid-template-columns: 1fr 1fr; gap:14px; }
+  @media (max-width: 720px){ .wf-grid{ grid-template-columns:1fr; } }
+
+  /* Mobile sidebar collapse */
+  .menu-toggle{ display:none; }
+  @media (max-width: 880px){
+    .app{ flex-direction:column; }
+    .sidebar{ position:relative; height:auto; width:100%; padding:18px 16px; }
+    .sidebar.collapsed .nav-list, .sidebar.collapsed .case-key{ display:none; }
+    .menu-toggle{
+      display:block; background:rgba(247,243,234,0.1); color:var(--parchment);
+      border:none; border-radius:8px; padding:8px 12px; font-family:'JetBrains Mono',monospace;
+      font-size:11px; cursor:pointer; margin-top:10px;
+    }
+    .main{ padding:26px 18px 60px; }
+  }
+
+  ::selection{ background: rgba(193,98,61,0.25); }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <nav class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-eyebrow">Тренажёр · Подготовка к экзамену</div>
+      <h1>НСР</h1>
+      <p>Научный стиль речи — управление глаголов, трансформации, словообразование</p>
+    </div>
+
+    <div class="navlabel">Разделы</div>
+    <div class="nav-list" id="navList"></div>
+
+    <div class="navlabel" style="margin-top:14px;">Финал</div>
+    <div class="nav-item" data-section="exam" onclick="goTo('exam')">
+      <span class="nav-num">★</span>
+      <span class="nav-title">Экзамен — все 7 заданий</span>
+    </div>
+
+    <button class="menu-toggle" onclick="toggleSidebar()">Скрыть / показать меню</button>
+
+    <div class="sidebar-foot">
+      <div class="case-key">
+        <div class="case-key-title">Падежи</div>
+        <div class="case-chip-row">
+          <span class="case-chip" style="background:#7A6FB0">И.п. 1</span>
+          <span class="case-chip" style="background:#5C7A5E">Р.п. 2</span>
+          <span class="case-chip" style="background:#4C7A9B">Д.п. 3</span>
+          <span class="case-chip" style="background:#C1623D">В.п. 4</span>
+          <span class="case-chip" style="background:#A14E2E">Т.п. 5</span>
+          <span class="case-chip" style="background:#B0432F">П.п. 6</span>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main" id="main"></main>
+</div>
+
+<script>
+/* ============ CASE COLOR MAP ============ */
+const CASE_COLOR = {1:'#7A6FB0',2:'#5C7A5E',3:'#4C7A9B',4:'#C1623D',5:'#A14E2E',6:'#B0432F'};
+const CASE_NAME  = {1:'И.п.',2:'Р.п.',3:'Д.п.',4:'В.п.',5:'Т.п.',6:'П.п.'};
+
+function caseTag(n){
+  return `<span class="case-tag" style="background:${CASE_COLOR[n]}">${CASE_NAME[n]} · ${n}</span>`;
+}
+
+/* ============ NORMALIZE FOR CHECKING ============ */
+function norm(s){
+  return s.toLowerCase().replace(/ё/g,'е').replace(/[.,!?;:()«»"']/g,'').replace(/\s+/g,' ').trim();
+}
+function checkAnswer(input, answers){
+  const a = norm(input);
+  return answers.some(x => norm(x) === a);
+}
+
+/* ============================================================
+   SECTION 1 — УПРАВЛЕНИЕ ГЛАГОЛОВ
+   ============================================================ */
+const sec1 = [
+ {sent:"Россия ___ сухопутные и морские границы.", verb:"иметь", obj:"границы", c:4, ans:["имеет"], note:"иметь что (В.п.) — to have something"},
+ {sent:"Реки и озёра ___ огромное значение для страны.", verb:"иметь", obj:"значение", c:4, ans:["имеют"], note:"иметь что (В.п.) — plural subject, plural verb"},
+ {sent:"Байкал ___ на юго-востоке Сибири.", verb:"находиться", obj:"на юго-востоке", c:6, ans:["находится"], note:"находиться где (П.п.) — to be located"},
+ {sent:"Физика ___ механику, оптику, электродинамику.", verb:"включать в себя", obj:"механику...", c:4, ans:["включает в себя","включает"], note:"включать в себя что (В.п.) — to include/encompass. NOT характеризуется — that needs Т.п., wrong fit here."},
+ {sent:"Физические тела ___ из вещества.", verb:"состоять", obj:"из вещества", c:2, ans:["состоят"], note:"состоять из чего (Р.п.) — to consist of"},
+ {sent:"Твёрдое тело ___ стабильностью формы и объёма.", verb:"характеризоваться", obj:"стабильностью", c:5, ans:["характеризуется"], note:"характеризоваться чем (Т.п.) — to be characterized by"},
+ {sent:"Жидкости ___ способностью менять форму и сохранять объём.", verb:"обладать", obj:"способностью", c:5, ans:["обладают"], note:"обладать чем (Т.п.) — to possess"},
+ {sent:"Вода ___ форму сосуда.", verb:"принимать", obj:"форму", c:4, ans:["принимает"], note:"принимать что (В.п.) — to take on/assume"},
+ {sent:"Масса тела ___ с массой эталона.", verb:"сравниваться", obj:"с массой", c:5, ans:["сравнивается"], note:"сравниваться с чем (Т.п.) — to be compared with"},
+ {sent:"Некоторые элементарные частицы ___ массой.", verb:"обладать", obj:"массой", c:5, ans:["обладают"], note:"обладать чем (Т.п.)"},
+ {sent:"Первоначально масса ___ количество вещества в теле.", verb:"характеризовать", obj:"количество", c:4, ans:["характеризовала"], note:"характеризовать что (В.п.) — different from характеризоваться! This one takes В.п. (active: mass characterizes the amount)"},
+ {sent:"Атомы ___ в состав молекулы.", verb:"входить", obj:"в состав", c:4, ans:["входят"], note:"входить во что (В.п.) — to be part of, входить В + В.п."},
+ {sent:"Частицы вещества ___ друг с другом.", verb:"взаимодействовать", obj:"друг с другом", c:5, ans:["взаимодействуют"], note:"взаимодействовать с чем (Т.п.) — to interact with"},
+ {sent:"Это явление ___ диффузией.", verb:"называться", obj:"диффузией", c:5, ans:["называется"], note:"называться чем (Т.п.) — to be called"},
+ {sent:"Температура ___ от скорости частиц вещества.", verb:"зависеть", obj:"от скорости", c:2, ans:["зависит"], note:"зависеть от чего (Р.п.) — to depend on"},
+ {sent:"Рыбы ___ водными позвоночными животными.", verb:"являться", obj:"животными", c:5, ans:["являются"], note:"являться чем/кем (Т.п.) — to be (formal)"},
+ {sent:"Мыши ___ к группе млекопитающих.", verb:"относиться", obj:"к группе", c:3, ans:["относятся"], note:"относиться к чему (Д.п.) — to belong to a category"},
+ {sent:"Черепахи ___ к группе пресмыкающихся.", verb:"принадлежать", obj:"к группе", c:3, ans:["принадлежат"], note:"принадлежать к чему (Д.п.) — to belong to"},
+ {sent:"Насекомые ___ в себя беспозвоночных животных, у которых шесть ног.", verb:"включать в себя", obj:"животных", c:4, ans:["включают"], note:"включать в себя кого/что (В.п.)"},
+ // Extension bank — new sentences, same verb pool, harder mix
+ {sent:"Молекула воды ___ из двух атомов водорода и одного атома кислорода.", verb:"состоять", obj:"из атомов", c:2, ans:["состоит"], note:"состоять из чего (Р.п.)"},
+ {sent:"Скорость света в вакууме ___ постоянной величиной.", verb:"являться", obj:"величиной", c:5, ans:["является"], note:"являться чем (Т.п.)"},
+ {sent:"Сила тяжести ___ от массы тела и расстояния.", verb:"зависеть", obj:"от массы", c:2, ans:["зависит"], note:"зависеть от чего (Р.п.)"},
+ {sent:"Магнит ___ способностью притягивать металлы.", verb:"обладать", obj:"способностью", c:5, ans:["обладает"], note:"обладать чем (Т.п.)"},
+ {sent:"Электрон ___ к группе элементарных частиц.", verb:"относиться", obj:"к группе", c:3, ans:["относится"], note:"относиться к чему (Д.п.)"},
+ {sent:"Озеро Байкал ___ самым глубоким озером в мире.", verb:"являться", obj:"озером", c:5, ans:["является"], note:"являться чем (Т.п.)"},
+ {sent:"Кислота ___ с металлом и образует соль.", verb:"взаимодействовать", obj:"с металлом", c:5, ans:["взаимодействует"], note:"взаимодействовать с чем (Т.п.)"},
+ {sent:"Этот процесс ___ окислением.", verb:"называться", obj:"окислением", c:5, ans:["называется"], note:"называться чем (Т.п.)"},
+ {sent:"Углерод ___ в состав всех органических веществ.", verb:"входить", obj:"в состав", c:4, ans:["входит"], note:"входить во что (В.п.)"},
+ {sent:"Давление газа ___ от температуры и объёма.", verb:"зависеть", obj:"от температуры", c:2, ans:["зависит"], note:"зависеть от чего (Р.п.)"}
+];
+
+/* ============================================================
+   SECTION 2 — БАЗОВЫЕ КОНСТРУКЦИИ (синонимия)
+   X – это Y  →  X является Y (Т.п.)  /  X представляет собой Y (В.п.)
+   ============================================================ */
+const sec2 = [
+ {src:"Тюмень – это крупный город в Сибири.", target:"являться", ans:["тюмень является крупным городом в сибири"], hint:"X является Y → Y in Т.п."},
+ {src:"Тюмень – это крупный город в Сибири.", target:"представлять собой", ans:["тюмень представляет собой крупный город в сибири"], hint:"X представляет собой Y → Y in В.п."},
+ {src:"Вода – это химическое соединение водорода и кислорода.", target:"являться", ans:["вода является химическим соединением водорода и кислорода"], hint:"Y in Т.п.: соединение → соединением"},
+ {src:"Вода – это химическое соединение водорода и кислорода.", target:"представлять собой", ans:["вода представляет собой химическое соединение водорода и кислорода"], hint:"Y in В.п.: stays соединение"},
+ {src:"Фотосинтез – это процесс образования органических веществ из неорганических.", target:"являться", ans:["фотосинтез является процессом образования органических веществ из неорганических"], hint:"процесс → процессом (Т.п.)"},
+ {src:"Атом – это наименьшая частица химического элемента.", target:"представлять собой", ans:["атом представляет собой наименьшую частицу химического элемента"], hint:"частица stays В.п.: частицу"},
+ {src:"Митохондрия – это органелла клетки, вырабатывающая энергию.", target:"являться", ans:["митохондрия является органеллой клетки, вырабатывающей энергию"], hint:"органелла → органеллой (Т.п.)"},
+ {src:"Озон – это газ, защищающий Землю от ультрафиолета.", target:"представлять собой", ans:["озон представляет собой газ, защищающий землю от ультрафиолета"], hint:"газ stays В.п."},
+ {src:"ДНК – это молекула, хранящая генетическую информацию.", target:"являться", ans:["днк является молекулой, хранящей генетическую информацию"], hint:"молекула → молекулой"},
+ {src:"Гравитация – это сила притяжения между телами.", target:"представлять собой", ans:["гравитация представляет собой силу притяжения между телами"], hint:"сила → силу (В.п.)"}
+];
+
+/* ============================================================
+   SECTION 3 — СОЧЕТАЕМОСТЬ ФОРМ ВО ФРАЗАХ
+   3a numeral+noun, 3b noun+noun(Р.п. attribute), 3c noun+noun(Т.п. physical quantity)
+   ============================================================ */
+const sec3a = [
+ {phrase:"33 ___ человек", word:"тысяча", ans:["тысячи"], note:"33 → тысячи (Р.п. ед.ч., как 2-4)"},
+ {phrase:"5 ___ человек", word:"миллион", ans:["миллионов"], note:"5 → миллионов (Р.п. мн.ч., 5+)"},
+ {phrase:"несколько ___ человек", word:"миллион", ans:["миллионов"], note:"несколько → Р.п. мн.ч."},
+ {phrase:"3 ___ человек", word:"миллион", ans:["миллиона"], note:"3 → миллиона (Р.п. ед.ч.)"},
+ {phrase:"12 ___ человек", word:"миллион", ans:["миллионов"], note:"12 → миллионов (11-14 always Р.п. мн.ч.)"},
+ {phrase:"4 ___ человек", word:"миллиард", ans:["миллиарда"], note:"4 → миллиарда (Р.п. ед.ч.)"},
+ {phrase:"71 ___ человек", word:"тысяча", ans:["тысяча"], note:"71 (ends in 1) → тысяча (И.п., NOT тысячи!)"},
+ {phrase:"144 ___ человек", word:"миллион", ans:["миллиона"], note:"144 (ends in 4) → миллиона (Р.п. ед.ч.)"},
+ {phrase:"100 ___ человек", word:"тысяча", ans:["тысяч"], note:"100 → тысяч (Р.п. мн.ч.)"},
+ {phrase:"много ___", word:"миллиард", ans:["миллиардов"], note:"много → Р.п. мн.ч."},
+ {phrase:"182 ___ человек", word:"тысяча", ans:["тысячи"], note:"182 (ends in 2) → тысячи (Р.п. ед.ч., как 2-4)"},
+ {phrase:"21 ___ человек", word:"миллион", ans:["миллион"], note:"21 (ends in 1) → миллион (И.п.! exception pattern repeats every decade)"},
+ {phrase:"2 ___ человек", word:"тысяча", ans:["тысячи"], note:"2 → тысячи"}
+];
+const sec3b = [
+ {phrase:"состояние ___", word:"вода", ans:["воды"], note:"имя + имя(Р.п.) — attribute relationship"},
+ {phrase:"несколько ___", word:"теория", ans:["теорий"], note:"несколько + Р.п. мн.ч."},
+ {phrase:"стабильность ___", word:"объём", ans:["объёма"], note:"имя + имя(Р.п.)"},
+ {phrase:"много ___", word:"студент", ans:["студентов"], note:"много + Р.п. мн.ч."},
+ {phrase:"форма ___", word:"тело", ans:["тела"], note:"имя + имя(Р.п.)"},
+ {phrase:"скорость ___", word:"свет", ans:["света"], note:"имя + имя(Р.п.) — скорость света"},
+ {phrase:"плотность ___", word:"вещество", ans:["вещества"], note:"имя + имя(Р.п.)"},
+ {phrase:"строение ___", word:"атом", ans:["атома"], note:"имя + имя(Р.п.)"},
+ {phrase:"закон ___", word:"природа", ans:["природы"], note:"имя + имя(Р.п.)"},
+ {phrase:"состав ___", word:"молекула", ans:["молекулы"], note:"имя + имя(Р.п.)"}
+];
+const sec3c = [
+ {phrase:"дорога ___", word:"длина", ans:["длиной"], note:"имя + имя(Т.п.) — physical quantity attribute"},
+ {phrase:"двигатель ___", word:"мощность", ans:["мощностью"], note:"имя + имя(Т.п.)"},
+ {phrase:"сосуд ___", word:"объём", ans:["объёмом"], note:"имя + имя(Т.п.) — сосуд объёмом (a vessel with a volume of...)"},
+ {phrase:"вода ___", word:"температура", ans:["температурой"], note:"имя + имя(Т.п.) — вода температурой (water with a temperature of...)"},
+ {phrase:"провод ___", word:"диаметр", ans:["диаметром"], note:"имя + имя(Т.п.)"},
+ {phrase:"стержень ___", word:"длина", ans:["длиной"], note:"имя + имя(Т.п.)"},
+ {phrase:"раствор ___", word:"концентрация", ans:["концентрацией"], note:"имя + имя(Т.п.)"},
+ {phrase:"тело ___", word:"масса", ans:["массой"], note:"имя + имя(Т.п.) — тело массой X кг"},
+ {phrase:"газ ___", word:"давление", ans:["давлением"], note:"имя + имя(Т.п.)"}
+];
+
+/* ============================================================
+   SECTION 4 — ОБРАЗОВАНИЕ ИМЁН ОТ ГЛАГОЛОВ (-ание/-ение)
+   ============================================================ */
+const sec4 = [
+ {verb:"называть", ans:["название","называние"], note:"называть → название (most common) / называние"},
+ {verb:"происходить", ans:["происхождение"], note:"происходить → происхождение"},
+ {verb:"двигать", ans:["движение"], note:"двигать → движение"},
+ {verb:"располагаться", ans:["расположение"], note:"располагаться → расположение"},
+ {verb:"притягиваться", ans:["притяжение","притягивание"], note:"both exist; притяжение more common in science"},
+ {verb:"измерять", ans:["измерение"], note:"измерять → измерение"},
+ {verb:"образовывать", ans:["образование"], note:"образовывать → образование"},
+ {verb:"соединять", ans:["соединение"], note:"соединять → соединение"},
+ {verb:"излучать", ans:["излучение"], note:"излучать → излучение"},
+ {verb:"вращать", ans:["вращение"], note:"вращать → вращение"},
+ {verb:"распределять", ans:["распределение"], note:"распределять → распределение"},
+ {verb:"сжимать", ans:["сжатие"], note:"irregular — sжимать → сжатие (not -ание/ение!)"},
+ {verb:"растягивать", ans:["растяжение"], note:"растягивать → растяжение"},
+ {verb:"взаимодействовать", ans:["взаимодействие"], note:"взаимодействовать → взаимодействие"},
+ {verb:"превращать", ans:["превращение"], note:"превращать → превращение"}
+];
+
+/* ============================================================
+   SECTION 5 — ОБРАЗОВАНИЕ ИМЁН ОТ ПРИЛАГАТЕЛЬНЫХ (-ость)
+   ============================================================ */
+const sec5 = [
+ {adj:"мягкий", ans:["мягкость"], note:"мягкий → мягкость"},
+ {adj:"надёжный", ans:["надёжность"], note:"надёжный → надёжность"},
+ {adj:"сознательный", ans:["сознательность"], note:"сознательный → сознательность"},
+ {adj:"определённый", ans:["определённость"], note:"определённый → определённость"},
+ {adj:"зависимый", ans:["зависимость"], note:"зависимый → зависимость"},
+ {adj:"плотный", ans:["плотность"], note:"плотный → плотность"},
+ {adj:"твёрдый", ans:["твёрдость"], note:"твёрдый → твёрдость"},
+ {adj:"прочный", ans:["прочность"], note:"прочный → прочность"},
+ {adj:"устойчивый", ans:["устойчивость"], note:"устойчивый → устойчивость"},
+ {adj:"подвижный", ans:["подвижность"], note:"подвижный → подвижность"},
+ {adj:"активный", ans:["активность"], note:"активный → активность"},
+ {adj:"проницаемый", ans:["проницаемость"], note:"проницаемый → проницаемость"},
+ {adj:"светопроводимый", ans:["светопроводимость"], note:"светопроводимый → светопроводимость"},
+ {adj:"вязкий", ans:["вязкость"], note:"вязкий → вязкость"}
+];
+
+/* ============================================================
+   SECTION 6 — ГЛАГОЛЬНАЯ ФРАЗА → ИМЕННАЯ (глагол+В.п.4 → имя+Р.п.2)
+   ============================================================ */
+const sec6 = [
+ {verbal:"повышать цену", ans:["повышение цены"], note:"повышать (что?цену,В.п.4) → повышение (чего? цены,Р.п.2)"},
+ {verbal:"понижать уровень", ans:["понижение уровня"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"охлаждать жидкость", ans:["охлаждение жидкости"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"использовать прибор", ans:["использование прибора"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"двигать объекты", ans:["движение объектов"], note:"глагол+В.п.4 → имя+Р.п.2 (мн.ч.)"},
+ {verbal:"нагревать воду", ans:["нагревание воды"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"увеличивать давление", ans:["увеличение давления"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"уменьшать скорость", ans:["уменьшение скорости"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"измерять температуру", ans:["измерение температуры"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"образовывать соединение", ans:["образование соединения"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"распределять энергию", ans:["распределение энергии"], note:"глагол+В.п.4 → имя+Р.п.2"},
+ {verbal:"разрушать структуру", ans:["разрушение структуры"], note:"глагол+В.п.4 → имя+Р.п.2"}
+];
+
+/* ============================================================
+   SECTION 7 — СРАВНИТЕЛЬНАЯ СТЕПЕНЬ (чем..., тем...)
+   ============================================================ */
+const sec7 = [
+ {tmpl:"Чем (длинный) зима, тем (короткий) лето.", ans:["чем длиннее зима, тем короче лето"], note:"длинный→длиннее, короткий→короче (irregular!)"},
+ {tmpl:"Чем (высокий) температура, тем (быстрый) движение частиц.", ans:["чем выше температура, тем быстрее движение частиц"], note:"высокий→выше, быстрый→быстрее (irregular forms)"},
+ {tmpl:"Чем (большой) масса тела, тем (сильный) гравитация.", ans:["чем больше масса тела, тем сильнее гравитация"], note:"большой→больше (irregular), сильный→сильнее"},
+ {tmpl:"Чем (тонкий) провод, тем (высокий) сопротивление.", ans:["чем тоньше провод, тем выше сопротивление"], note:"тонкий→тоньше (irregular), высокий→выше"},
+ {tmpl:"Чем (плотный) вещество, тем (тяжёлый) оно.", ans:["чем плотнее вещество, тем тяжелее оно"], note:"плотный→плотнее, тяжёлый→тяжелее"},
+ {tmpl:"Чем (глубокий) озеро, тем (холодный) вода на дне.", ans:["чем глубже озеро, тем холоднее вода на дне"], note:"глубокий→глубже (irregular), холодный→холоднее"},
+ {tmpl:"Чем (далёкий) звезда, тем (слабый) её свет.", ans:["чем дальше звезда, тем слабее её свет"], note:"далёкий→дальше (irregular), слабый→слабее"},
+ {tmpl:"Чем (низкий) давление, тем (быстрый) кипение воды.", ans:["чем ниже давление, тем быстрее кипение воды"], note:"низкий→ниже (irregular), быстрый→быстрее"}
+];
+
+/* ============ COMMON IRREGULAR COMPARATIVES (reference) ============ */
+const irregularComparatives = {
+ "длинный":"длиннее","короткий":"короче","высокий":"выше","быстрый":"быстрее",
+ "большой":"больше","сильный":"сильнее","тонкий":"тоньше","плотный":"плотнее",
+ "тяжёлый":"тяжелее","глубокий":"глубже","холодный":"холоднее","далёкий":"дальше",
+ "слабый":"слабее","низкий":"ниже","маленький":"меньше","хороший":"лучше",
+ "плохой":"хуже","молодой":"моложе","старый":"старше","дорогой":"дороже",
+ "дешёвый":"дешевле","узкий":"уже","широкий":"шире","громкий":"громче",
+ "лёгкий":"легче","мягкий":"мягче","твёрдый":"твёрже","новый":"новее"
+};
+
+/* ============================================================
+   RENDER ENGINE
+   ============================================================ */
+const SECTIONS = [
+ {id:'s1', num:1, title:'Управление глаголов', short:'Verb government', data:sec1, type:'verbgov'},
+ {id:'s2', num:2, title:'Базовые конструкции', short:'Synonym transforms', data:sec2, type:'transform'},
+ {id:'s3', num:3, title:'Сочетаемость форм', short:'Phrase agreement', data:null, type:'phrases'},
+ {id:'s4', num:4, title:'Имя от глагола', short:'-ание/-ение', data:sec4, type:'wordform-v'},
+ {id:'s5', num:5, title:'Имя от прилагательного', short:'-ость', data:sec5, type:'wordform-a'},
+ {id:'s6', num:6, title:'Глагол → имя', short:'verb phrase → noun phrase', data:sec6, type:'phrase2noun'},
+ {id:'s7', num:7, title:'Сравнительная степень', short:'чем..., тем...', data:sec7, type:'comparative'},
+];
+
+let scores = {}; // sectionId -> {correct, total}
+SECTIONS.forEach(s => scores[s.id] = {correct:0, total:0, done:0});
+
+function buildNav(){
+  const nav = document.getElementById('navList');
+  nav.innerHTML = SECTIONS.map(s => `
+    <div class="nav-item" data-section="${s.id}" onclick="goTo('${s.id}')">
+      <span class="nav-num">${s.num}</span>
+      <span class="nav-title">${s.title}</span>
+      <span class="nav-progress" id="prog-${s.id}">0/${getTotalCount(s)}</span>
+    </div>
+  `).join('');
+}
+
+function getTotalCount(s){
+  if(s.type === 'phrases') return sec3a.length + sec3b.length + sec3c.length;
+  return s.data.length;
+}
+
+function goTo(id){
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.section === id));
+  renderSection(id);
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('collapsed');
+}
+
+/* ---------- render dispatch ---------- */
+function renderSection(id){
+  const main = document.getElementById('main');
+  if(id === 'exam'){ main.innerHTML = renderExam(); attachExamHandlers(); return; }
+  const s = SECTIONS.find(x => x.id === id);
+  let html = `<section class="section active">`;
+  html += sectionHeader(s);
+  if(s.type === 'verbgov') html += renderVerbGov(s);
+  else if(s.type === 'transform') html += renderTransform(s);
+  else if(s.type === 'phrases') html += renderPhrases(s);
+  else if(s.type === 'wordform-v') html += renderWordform(s, 'verb', '-ание/-ение');
+  else if(s.type === 'wordform-a') html += renderWordform(s, 'adj', '-ость');
+  else if(s.type === 'phrase2noun') html += renderPhrase2Noun(s);
+  else if(s.type === 'comparative') html += renderComparative(s);
+  html += `</section>`;
+  main.innerHTML = html;
+  attachHandlers(s);
+}
+
+function sectionHeader(s){
+  const intros = {
+    s1:`Russian science texts constantly use verbs that demand a <i>specific</i> case for their object — делится <b>на что</b> (В.п.), but состоит <b>из чего</b> (Р.п.), отличается <b>чем</b> (Т.п.). Getting the verb right means getting the case right. Fill in each blank with the correct conjugated verb form.`,
+    s2:`Scientific definitions use two near-synonymous patterns: <span class="ru">X является Y</span> (Y in Т.п.) and <span class="ru">X представляет собой Y</span> (Y in В.п.). Same meaning, different case demand. Rewrite each "X – это Y" sentence using the requested pattern.`,
+    s3:`Three sub-patterns of phrase agreement: numerals + nouns (агреемент по числу), noun+noun attribute relationships (Р.п.), and noun+noun for physical quantities (Т.п. — "a vessel <b>with</b> a volume of...").`,
+    s4:`Scientific Russian leans on deverbal nouns (отглагольные существительные) — действие becomes a noun via -ание or -ение. Watch for irregulars like сжимать → сжатие.`,
+    s5:`Turning a quality into a noun: прилагательное + -ость → abstract noun. твёрдый → твёрдость. This is the standard way science text names properties.`,
+    s6:`This is sections 1 and 4 combined: a verb phrase (глагол + В.п.) becomes a noun phrase (имя + Р.п.). повышать цену → повышение цены. Memorize the case shift: В.п.(4) → Р.п.(2).`,
+    s7:`Comparative degree in the "чем X-нее, тем Y-нее" construction — used to express proportional relationships in science. Many common adjectives have irregular comparatives (длинный → длиннее is regular, but большой → больше, высокий → выше are not).`,
+  };
+  return `
+    <div class="section-head">
+      <div class="section-eyebrow">Задание ${s.num} · ${s.short}</div>
+      <h2>${s.title}</h2>
+      <p>${intros[s.id]}</p>
+    </div>
+  `;
+}
+
+/* ---------- Section 1: verb government ---------- */
+function renderVerbGov(s){
+  let html = `<div id="cards-${s.id}">`;
+  s.data.forEach((q,i) => {
+    const sentHtml = q.sent.replace('___', `<span class="blank-word">[ ${q.verb} ]</span>`);
+    html += `
+    <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+      <div class="qcard-top">
+        <span class="qnum">${i+1}</span>
+        ${caseTag(q.c)}
+      </div>
+      <div class="qtext">${sentHtml}</div>
+      <div class="qprompt-en">Conjugate <b>${q.verb}</b> to agree with the subject. Object: <i>${q.obj}</i></div>
+      <div class="answer-row">
+        <input class="answer-input" type="text" placeholder="введите форму глагола…" data-idx="${i}">
+        <button class="check-btn" onclick="checkOne(this,'${s.id}')">Проверить</button>
+      </div>
+      <div class="feedback"></div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += sectionControls(s);
+  return html;
+}
+
+/* ---------- Section 2: transform ---------- */
+function renderTransform(s){
+  let html = `<div id="cards-${s.id}">`;
+  s.data.forEach((q,i) => {
+    html += `
+    <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+      <div class="qcard-top">
+        <span class="qnum">${i+1}</span>
+        <span class="case-tag" style="background:${q.target==='являться' ? CASE_COLOR[5] : CASE_COLOR[4]}">${q.target}</span>
+      </div>
+      <div class="qtext">${q.src}</div>
+      <div class="qprompt-en">${q.hint}</div>
+      <div class="answer-row">
+        <input class="answer-input" type="text" placeholder="перепишите предложение…" data-idx="${i}">
+        <button class="check-btn" onclick="checkOne(this,'${s.id}')">Проверить</button>
+      </div>
+      <div class="feedback"></div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += sectionControls(s);
+  return html;
+}
+
+/* ---------- Section 3: phrases (3 sub-blocks) ---------- */
+function renderPhrases(s){
+  const block = (title, caseN, data, key) => {
+    let h = `<div style="margin-bottom:28px;">
+      <div style="font-family:'Lora',serif; font-weight:700; font-size:17px; margin-bottom:4px; display:flex; align-items:center; gap:10px;">
+        ${title} ${caseTag(caseN)}
+      </div>
+      <div id="cards-${key}">`;
+    data.forEach((q,i) => {
+      h += `
+      <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+        <div class="qcard-top"><span class="qnum">${i+1}</span></div>
+        <div class="qtext">${q.phrase.replace('___', `<span class="blank-word">[ ${q.word} ]</span>`)}</div>
+        <div class="qprompt-en">${q.note.split('—')[0].includes('Р.п.') || q.note.split('—')[0].includes('Т.п.') ? '' : ''}</div>
+        <div class="answer-row">
+          <input class="answer-input" type="text" placeholder="форма слова…" data-idx="${i}">
+          <button class="check-btn" onclick="checkOne(this,'${key}')">Проверить</button>
+        </div>
+        <div class="feedback"></div>
+      </div>`;
+    });
+    h += `</div></div>`;
+    return h;
+  };
+  scores['s3a'] = scores['s3a'] || {correct:0,total:0,done:0};
+  scores['s3b'] = scores['s3b'] || {correct:0,total:0,done:0};
+  scores['s3c'] = scores['s3c'] || {correct:0,total:0,done:0};
+  let html = '';
+  html += block('Числительное + имя <span style="font-family:Inter; font-weight:500; font-size:13px; color:var(--ink-soft)">(agreement after numerals)</span>', 2, sec3a, 's3a');
+  html += block('Имя + имя₂ <span style="font-family:Inter; font-weight:500; font-size:13px; color:var(--ink-soft)">(attribute relationship)</span>', 2, sec3b, 's3b');
+  html += block('Имя + имя₅ <span style="font-family:Inter; font-weight:500; font-size:13px; color:var(--ink-soft)">(physical quantity)</span>', 5, sec3c, 's3c');
+  html += sectionControls(s, ['s3a','s3b','s3c']);
+  return html;
+}
+
+/* ---------- Section 4 & 5: word formation ---------- */
+function renderWordform(s, kind, suffix){
+  let html = `<div class="wf-grid" id="cards-${s.id}">`;
+  s.data.forEach((q,i) => {
+    const base = kind === 'verb' ? q.verb : q.adj;
+    html += `
+    <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+      <div class="qcard-top">
+        <span class="qnum">${i+1}</span>
+        <span class="case-tag" style="background:var(--sage)">${suffix}</span>
+      </div>
+      <div class="qtext" style="font-size:18px;">${base}</div>
+      <div class="answer-row">
+        <input class="answer-input" type="text" placeholder="существительное…" data-idx="${i}">
+        <button class="check-btn" onclick="checkOne(this,'${s.id}')">✓</button>
+      </div>
+      <div class="feedback"></div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += sectionControls(s);
+  return html;
+}
+
+/* ---------- Section 6: phrase to noun ---------- */
+function renderPhrase2Noun(s){
+  let html = `<div id="cards-${s.id}">`;
+  s.data.forEach((q,i) => {
+    html += `
+    <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+      <div class="qcard-top">
+        <span class="qnum">${i+1}</span>
+        <span style="font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-soft);">
+          ${caseTag(4)} <span style="margin:0 4px;">→</span> ${caseTag(2)}
+        </span>
+      </div>
+      <div class="qtext">${q.verbal}</div>
+      <div class="answer-row">
+        <input class="answer-input" type="text" placeholder="имя + Р.п. …" data-idx="${i}">
+        <button class="check-btn" onclick="checkOne(this,'${s.id}')">Проверить</button>
+      </div>
+      <div class="feedback"></div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += sectionControls(s);
+  return html;
+}
+
+/* ---------- Section 7: comparative ---------- */
+function renderComparative(s){
+  let html = `<div id="cards-${s.id}">`;
+  s.data.forEach((q,i) => {
+    html += `
+    <div class="qcard" data-correct='${JSON.stringify(q.ans)}'>
+      <div class="qcard-top"><span class="qnum">${i+1}</span></div>
+      <div class="qtext">${q.tmpl}</div>
+      <div class="qprompt-en">Rewrite using comparative forms in the «чем..., тем...» pattern</div>
+      <div class="answer-row">
+        <input class="answer-input" type="text" placeholder="чем …, тем …" data-idx="${i}">
+        <button class="check-btn" onclick="checkOne(this,'${s.id}')">Проверить</button>
+      </div>
+      <div class="feedback"></div>
+    </div>`;
+  });
+  html += `</div>`;
+  html += sectionControls(s);
+  html += `
+  <div class="rule-box" style="margin-top:20px;">
+    <b>Reference — common irregular comparatives:</b><br>
+    ${Object.entries(irregularComparatives).map(([a,b]) => `${a} → <b>${b}</b>`).join(' &nbsp;·&nbsp; ')}
+  </div>`;
+  return html;
+}
+
+function sectionControls(s, keys){
+  const id = s.id;
+  return `
+    <div class="section-controls">
+      <button class="btn-secondary" onclick="revealAll('${id}'${keys ? `, ${JSON.stringify(keys)}` : ''})">Показать все ответы</button>
+      <button class="btn-secondary" onclick="resetSection('${id}'${keys ? `, ${JSON.stringify(keys)}` : ''})">Сбросить</button>
+      <span class="score-pill" id="score-${id}">0 / ${getTotalCount(s)}</span>
+    </div>
+  `;
+}
+
+/* ---------- check logic ---------- */
+function checkOne(btn, sectionId){
+  const card = btn.closest('.qcard');
+  const input = card.querySelector('.answer-input');
+  const fb = card.querySelector('.feedback');
+  const correct = JSON.parse(card.dataset.correct);
+  const isCorrect = checkAnswer(input.value, correct);
+
+  const alreadyChecked = input.dataset.checked === '1';
+  input.dataset.checked = '1';
+
+  input.classList.remove('correct','incorrect');
+  input.classList.add(isCorrect ? 'correct' : 'incorrect');
+
+  fb.classList.add('show');
+  fb.classList.remove('ok','bad');
+  if(isCorrect){
+    fb.classList.add('ok');
+    fb.innerHTML = `✓ Верно! <span class="explain">${getNote(card, sectionId)}</span>`;
+  } else {
+    fb.classList.add('bad');
+    fb.innerHTML = `✗ Правильный ответ: <b>${correct[0]}</b><span class="explain">${getNote(card, sectionId)}</span>`;
+  }
+
+  if(!alreadyChecked){
+    if(!scores[sectionId]) scores[sectionId] = {correct:0,total:0,done:0};
+    scores[sectionId].done++;
+    if(isCorrect) scores[sectionId].correct++;
+    updateScoreDisplay(sectionId);
+  }
+}
+
+function getNote(card, sectionId){
+  // pull note text by matching index — store note alongside via data attribute instead
+  return card.dataset.note || '';
+}
+
+function attachHandlers(s){
+  // attach note text to dataset for feedback, and enter-key support
+  const keys = s.type === 'phrases' ? ['s3a','s3b','s3c'] : [s.id];
+  const dataSets = s.type === 'phrases' ? [sec3a, sec3b, sec3c] : [s.data];
+  keys.forEach((key, ki) => {
+    const container = document.getElementById('cards-' + key);
+    if(!container) return;
+    const cards = container.querySelectorAll('.qcard');
+    cards.forEach((card, i) => {
+      card.dataset.note = dataSets[ki][i].note || '';
+      const input = card.querySelector('.answer-input');
+      input.addEventListener('keydown', e => {
+        if(e.key === 'Enter'){ e.preventDefault(); card.querySelector('.check-btn').click(); }
+      });
+    });
+  });
+  updateScoreDisplay(s.type === 'phrases' ? 's1dummy' : s.id);
+  if(s.type === 'phrases'){
+    ['s3a','s3b','s3c'].forEach(updateScoreDisplay);
+    updateCombinedPhraseScore();
+  }
+}
+
+function updateScoreDisplay(sectionId){
+  const sc = scores[sectionId];
+  if(!sc) return;
+  const el = document.getElementById('score-' + sectionId);
+  if(el) el.textContent = `${sc.correct} / ${sc.total || el.textContent.split('/')[1].trim()}`;
+  // update nav progress
+  const navEl = document.getElementById('prog-' + sectionId);
+  if(navEl){
+    const s = SECTIONS.find(x => x.id === sectionId);
+    if(s) navEl.textContent = `${sc.correct}/${getTotalCount(s)}`;
+  }
+}
+
+function updateCombinedPhraseScore(){
+  const combined = {
+    correct: scores.s3a.correct + scores.s3b.correct + scores.s3c.correct,
+    done: scores.s3a.done + scores.s3b.done + scores.s3c.done
+  };
+  const total = sec3a.length + sec3b.length + sec3c.length;
+  const el = document.getElementById('score-s3');
+  if(el) el.textContent = `${combined.correct} / ${total}`;
+  const navEl = document.getElementById('prog-s3');
+  if(navEl) navEl.textContent = `${combined.correct}/${total}`;
+}
+
+// Hook into checkOne to also refresh combined phrase score
+const _origCheckOne = checkOne;
+checkOne = function(btn, sectionId){
+  _origCheckOne(btn, sectionId);
+  if(['s3a','s3b','s3c'].includes(sectionId)) updateCombinedPhraseScore();
+};
+
+function revealAll(sectionId, keys){
+  const targets = keys || [sectionId];
+  targets.forEach(key => {
+    const container = document.getElementById('cards-' + key);
+    if(!container) return;
+    container.querySelectorAll('.qcard').forEach(card => {
+      const btn = card.querySelector('.check-btn');
+      const input = card.querySelector('.answer-input');
+      if(input.dataset.checked !== '1'){
+        const correct = JSON.parse(card.dataset.correct);
+        input.value = correct[0];
+        btn.click();
+      }
+    });
+  });
+}
+
+function resetSection(sectionId, keys){
+  const targets = keys || [sectionId];
+  targets.forEach(key => {
+    scores[key] = {correct:0, total: scores[key] ? scores[key].total : 0, done:0};
+    const container = document.getElementById('cards-' + key);
+    if(!container) return;
+    container.querySelectorAll('.qcard').forEach(card => {
+      const input = card.querySelector('.answer-input');
+      const fb = card.querySelector('.feedback');
+      input.value = '';
+      input.dataset.checked = '0';
+      input.classList.remove('correct','incorrect');
+      fb.classList.remove('show','ok','bad');
+    });
+    updateScoreDisplay(key);
+  });
+  if(keys) updateCombinedPhraseScore();
+}
+
+/* set initial totals */
+SECTIONS.forEach(s => {
+  if(s.type === 'phrases'){
+    scores.s3a = {correct:0, total: sec3a.length, done:0};
+    scores.s3b = {correct:0, total: sec3b.length, done:0};
+    scores.s3c = {correct:0, total: sec3c.length, done:0};
+  } else {
+    scores[s.id] = {correct:0, total: s.data.length, done:0};
+  }
+});
+
+/* ============================================================
+   EXAM MODE — one of each, mirrors ЗАДАНИЯ НА ФИНАЛЬНОМ ЭКЗАМЕНЕ
+   ============================================================ */
+function pickRandom(arr, n){
+  const copy = [...arr];
+  const out = [];
+  for(let i=0;i<n && copy.length;i++){
+    out.push(copy.splice(Math.floor(Math.random()*copy.length),1)[0]);
+  }
+  return out;
+}
+
+let examSet = null;
+function buildExamSet(){
+  examSet = {
+    s1: pickRandom(sec1, 5),
+    s2: pickRandom(sec2, 3),
+    s3a: pickRandom(sec3a, 3),
+    s3b: pickRandom(sec3b, 3),
+    s3c: pickRandom(sec3c, 3),
+    s4: pickRandom(sec4, 5),
+    s5: pickRandom(sec5, 5),
+    s6: pickRandom(sec6, 4),
+    s7: pickRandom(sec7, 3),
+  };
+}
+
+function renderExam(){
+  if(!examSet) buildExamSet();
+  let html = `<section class="section active">`;
+  html += `
+    <div class="exam-banner">
+      <h3>Финальный экзамен — полная симуляция</h3>
+      <p>All 7 task types from the official exam structure, randomized each time you start a new attempt. Work through them in order, then check your full result at the end.</p>
+      <div class="exam-stages">
+        <span class="exam-stage-chip">1 · Управление глаголов</span>
+        <span class="exam-stage-chip">2 · Базовые конструкции</span>
+        <span class="exam-stage-chip">3 · Фразы</span>
+        <span class="exam-stage-chip">4 · Имя от глагола</span>
+        <span class="exam-stage-chip">5 · Имя от прилагательного</span>
+        <span class="exam-stage-chip">6 · Глагол → имя</span>
+        <span class="exam-stage-chip">7 · Сравнительная степень</span>
+      </div>
+    </div>
+  `;
+
+  const renderExamBlock = (num, title, items, fields) => {
+    let h = `<div style="margin-bottom:30px;">
+      <div style="font-family:'Lora',serif; font-weight:700; font-size:18px; margin-bottom:10px; color:var(--ink);">
+        ${num}. ${title}
+      </div>`;
+    items.forEach((q,i) => {
+      h += fields(q, i, num);
+    });
+    h += `</div>`;
+    return h;
+  };
+
+  html += renderExamBlock(1, 'Управление глаголов', examSet.s1, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${(q.note||'').replace(/"/g,'&quot;')}">
+      <div class="qcard-top"><span class="qnum">1.${i+1}</span>${caseTag(q.c)}</div>
+      <div class="qtext">${q.sent.replace('___', `<span class="blank-word">[ ${q.verb} ]</span>`)}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="форма глагола…"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += renderExamBlock(2, 'Базовые конструкции', examSet.s2, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${q.hint}">
+      <div class="qcard-top"><span class="qnum">2.${i+1}</span><span class="case-tag" style="background:${q.target==='являться' ? CASE_COLOR[5] : CASE_COLOR[4]}">${q.target}</span></div>
+      <div class="qtext">${q.src}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="перепишите…"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += `<div style="margin-bottom:30px;"><div style="font-family:'Lora',serif; font-weight:700; font-size:18px; margin-bottom:10px;">3. Сочетаемость форм</div>`;
+  [['а) Числительное+имя', examSet.s3a],['б) Имя+имя₂', examSet.s3b],['в) Имя+имя₅', examSet.s3c]].forEach(([label, items]) => {
+    html += `<div style="font-size:13.5px; font-weight:600; color:var(--ink-soft); margin:10px 0 6px;">${label}</div>`;
+    items.forEach((q,i) => {
+      html += `
+      <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${(q.note||'').replace(/"/g,'&quot;')}">
+        <div class="qcard-top"><span class="qnum">3.${i+1}</span></div>
+        <div class="qtext">${q.phrase.replace('___', `<span class="blank-word">[ ${q.word} ]</span>`)}</div>
+        <div class="answer-row"><input class="answer-input" type="text" placeholder="форма слова…"></div>
+        <div class="feedback"></div>
+      </div>`;
+    });
+  });
+  html += `</div>`;
+
+  html += renderExamBlock(4, 'Образуйте имя от глагола (-ание/-ение)', examSet.s4, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${q.note}">
+      <div class="qcard-top"><span class="qnum">4.${i+1}</span></div>
+      <div class="qtext">${q.verb}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="существительное…"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += renderExamBlock(5, 'Образуйте имя от прилагательного (-ость)', examSet.s5, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${q.note}">
+      <div class="qcard-top"><span class="qnum">5.${i+1}</span></div>
+      <div class="qtext">${q.adj}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="существительное…"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += renderExamBlock(6, 'Глагольная фраза → именная', examSet.s6, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${q.note}">
+      <div class="qcard-top"><span class="qnum">6.${i+1}</span></div>
+      <div class="qtext">${q.verbal}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="имя + Р.п. …"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += renderExamBlock(7, 'Сравнительная степень', examSet.s7, (q,i) => `
+    <div class="qcard exam-q" data-correct='${JSON.stringify(q.ans)}' data-note="${q.note}">
+      <div class="qcard-top"><span class="qnum">7.${i+1}</span></div>
+      <div class="qtext">${q.tmpl}</div>
+      <div class="answer-row"><input class="answer-input" type="text" placeholder="чем …, тем …"></div>
+      <div class="feedback"></div>
+    </div>`);
+
+  html += `
+    <div class="section-controls">
+      <button class="btn-primary" onclick="submitExam()">Завершить и проверить весь экзамен</button>
+      <button class="btn-secondary" onclick="examSet=null; goTo('exam')">Новая попытка (другие вопросы)</button>
+    </div>
+    <div id="examResults" style="margin-top:24px;"></div>
+  `;
+
+  html += `</section>`;
+  return html;
+}
+
+function attachExamHandlers(){
+  document.querySelectorAll('.exam-q .answer-input').forEach(input => {
+    input.addEventListener('keydown', e => { if(e.key==='Enter') e.preventDefault(); });
+  });
+}
+
+function submitExam(){
+  const cards = document.querySelectorAll('.exam-q');
+  let correct = 0;
+  cards.forEach(card => {
+    const input = card.querySelector('.answer-input');
+    const fb = card.querySelector('.feedback');
+    const ans = JSON.parse(card.dataset.correct);
+    const isCorrect = checkAnswer(input.value, ans);
+    input.classList.remove('correct','incorrect');
+    input.classList.add(isCorrect ? 'correct' : 'incorrect');
+    fb.classList.add('show');
+    fb.classList.remove('ok','bad');
+    if(isCorrect){
+      correct++;
+      fb.classList.add('ok');
+      fb.innerHTML = `✓ Верно! <span class="explain">${card.dataset.note}</span>`;
+    } else {
+      fb.classList.add('bad');
+      fb.innerHTML = `✗ Правильно: <b>${ans[0]}</b><span class="explain">${card.dataset.note}</span>`;
+    }
+  });
+  const total = cards.length;
+  const pct = Math.round((correct/total)*100);
+  let verdict = 'Нужно больше практики.';
+  if(pct >= 90) verdict = 'Отлично! Почти готовы к экзамену.';
+  else if(pct >= 70) verdict = 'Хорошо — повторите слабые места.';
+  else if(pct >= 50) verdict = 'Неплохо, но нужна доп. практика по разделам с ошибками.';
+
+  document.getElementById('examResults').innerHTML = `
+    <div class="results-box">
+      <div class="results-score">${correct}<span>/${total}</span></div>
+      <div class="results-label">${pct}% — ${verdict}</div>
+    </div>
+  `;
+  document.getElementById('examResults').scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+/* ============ INIT ============ */
+buildNav();
+goTo('s1');
+</script>
+</body>
+</html>
